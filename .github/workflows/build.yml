@@ -1,0 +1,39 @@
+name: Build UE5 Media Wine Fix DLL
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install MinGW-w64, Python & Wine
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mingw-w64 python3 wine64
+
+      - name: Fetch MacGameFix sources
+        run: |
+          chmod +x scripts/fetch-macgamefix.sh
+          ./scripts/fetch-macgamefix.sh
+
+      - name: Build proxy version.dll
+        run: |
+          mkdir -p out
+          REF_DLL=$(find /usr/lib -name "version.dll" | grep "x86_64-windows" | head -n 1)
+          echo "Using reference DLL: $REF_DLL"
+          chmod +x _refs/MacGameFix/fixes/build-proxy.sh
+          MINGW_BIN=/usr/bin ./_refs/MacGameFix/fixes/build-proxy.sh \
+            "$REF_DLL" \
+            "_refs/MacGameFix/fixes/ue5-media-fix.c" \
+            "out"
+
+      - name: Upload version.dll artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: version-dll-fix
+          path: out/version.dll
+          
