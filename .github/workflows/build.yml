@@ -28,7 +28,7 @@ jobs:
           chmod +x _refs/MacGameFix/fixes/build-proxy.sh
           MINGW_BIN=/usr/bin ./_refs/MacGameFix/fixes/build-proxy.sh \
             "$REF_DLL" \
-            "_refs/MacGameFix/fixes/ue5-media-fix.c" \
+            "ue5-media-fix.c" \
             "out"
 
       - name: Upload version.dll artifact
